@@ -1,60 +1,40 @@
 import cocotb
 
 from cocotb.clock import Clock
-from cocotb.triggers import RisingEdge, ReadOnly
+
+from suite_runner import TestRunner
+from fifo_basic_test import FifoBasicTest
+from fifo_empty_test import FifoEmptyTest
+from fifo_reset_test import FifoResetTest
+from fifo_reset_after_write_test import FifoResetAfterWriteTest
+from fifo_write_one_test import FifoWriteOneTest
+from fifo_write_read_one_test import FifoWriteReadOneTest
+from fifo_write_read_two_test import FifoWriteReadTwoTest
+from fifo_write_four_test import FifoWriteFourTest
 
 
 @cocotb.test()
-async def test_fifo_basic(dut):
+async def test_fifo_suite(dut):
 
-    # Start the clock
+    # Start one shared clock
     cocotb.start_soon(
         Clock(dut.clk, 10, unit="ns").start()
     )
 
-    # --------------------------------------------------
-    # Initial values
-    # --------------------------------------------------
+    # Define all tests
+    tests = [
+        FifoBasicTest(),
+        FifoEmptyTest(),
+        FifoResetTest(),
+        FifoResetAfterWriteTest(),
+        FifoWriteOneTest(),
+        FifoWriteReadOneTest(),
+        FifoWriteReadTwoTest(),
+        FifoWriteFourTest()
+    ]
 
-    dut.reset.value = 1
-    dut.write_en.value = 0
-    dut.read_en.value = 0
-    dut.data_in.value = 0
+    # Create the test runner
+    runner = TestRunner(tests)
 
-    # --------------------------------------------------
-    # RESET
-    # --------------------------------------------------
-
-    await RisingEdge(dut.clk)
-
-    dut.reset.value = 0
-
-    # --------------------------------------------------
-    # WRITE
-    # --------------------------------------------------
-
-    dut.data_in.value = 0xAA
-    dut.write_en.value = 1
-
-    await RisingEdge(dut.clk)
-
-    dut.write_en.value = 0
-
-    # --------------------------------------------------
-    # READ
-    # --------------------------------------------------
-
-    dut.read_en.value = 1
-
-    await RisingEdge(dut.clk)
-
-    dut.read_en.value = 0
-
-    # Wait until the DUT has finished updating
-    await ReadOnly()
-
-    # --------------------------------------------------
-    # CHECK
-    # --------------------------------------------------
-
-    assert dut.data_out.value == 0xAA
+    # Execute all tests
+    await runner.run_all(dut)
