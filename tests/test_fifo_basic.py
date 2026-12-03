@@ -1,6 +1,7 @@
 import cocotb
 
 from cocotb.clock import Clock
+from fifo_reference_test import FifoReferenceTest
 
 from suite_runner import TestRunner
 from fifo_basic_test import FifoBasicTest
@@ -11,6 +12,10 @@ from fifo_write_one_test import FifoWriteOneTest
 from fifo_write_read_one_test import FifoWriteReadOneTest
 from fifo_write_read_two_test import FifoWriteReadTwoTest
 from fifo_write_four_test import FifoWriteFourTest
+from fifo_overflow_test import FifoOverflowTest
+from fifo_full_then_read_test import FifoFullThenReadTest
+from fifo_write_read_four_test import FifoWriteReadFourTest
+from fifo_simultaneous_test import FifoSimultaneousTest
 
 
 @cocotb.test()
@@ -30,7 +35,12 @@ async def test_fifo_suite(dut):
         FifoWriteOneTest(),
         FifoWriteReadOneTest(),
         FifoWriteReadTwoTest(),
-        FifoWriteFourTest()
+        FifoWriteFourTest(),
+        FifoOverflowTest(),
+        FifoFullThenReadTest(),
+        FifoWriteReadFourTest(),
+        FifoSimultaneousTest(),
+        FifoReferenceTest()
     ]
 
     # Create the test runner

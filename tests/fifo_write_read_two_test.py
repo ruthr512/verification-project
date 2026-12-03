@@ -1,5 +1,5 @@
 
-from cocotb.triggers import RisingEdge, ReadOnly
+from cocotb.triggers import RisingEdge, ReadOnly, Timer
 from test_case import TestCase
 
 
@@ -41,6 +41,9 @@ class FifoWriteReadTwoTest(TestCase):
         await ReadOnly()
 
         self.second_read = int(dut.data_out.value)
+
+        # Signals cannot be written during the ReadOnly phase
+        await Timer(1, unit="ns")
 
         dut.read_en.value = 0
 

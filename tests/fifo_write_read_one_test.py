@@ -1,5 +1,5 @@
 
-from cocotb.triggers import RisingEdge, ReadOnly
+from cocotb.triggers import RisingEdge, ReadOnly, Timer
 from test_case import TestCase
 
 
@@ -30,6 +30,9 @@ class FifoWriteReadOneTest(TestCase):
 
         self.actual_data = int(dut.data_out.value)
 
+        # Signals cannot be written during the ReadOnly phase
+        await Timer(1, unit="ns")
+
         dut.read_en.value = 0
 
     async def check(self, dut):
@@ -40,7 +43,7 @@ class FifoWriteReadOneTest(TestCase):
             f"got {self.actual_data:#04x}"
         )
 
-        empty = int(dut.empty.value)
+        empty = int(dut.empty.value) 
 
         assert empty == 1, (
             f"FIFO should be empty after read, got {empty}"
